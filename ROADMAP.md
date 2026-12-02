@@ -11,7 +11,7 @@ I see this as a small but real service, not just a browser script. These are the
 | Done (controlled) | Verify a received connection invitation | Railway logged one successful incoming acceptance; continue testing with unfamiliar senders |
 | Done (visible inbox) | Baseline existing conversations | All 17 visible conversations were inspected with zero errors before enabling unrestricted live replies |
 | P0 | Measure memory during normal operation | Sustained use stays within the actual Railway trial allocation, or I move the worker to infrastructure that can meet it |
-| Optional | Add model-assisted contextual replies | Evaluate improved response relevance without changing the inbound-only safeguards |
+| Optional | Test contextual replies | Check response quality without changing the inbound-only safeguards |
 | P0 | Measure response and acceptance latency | Time from receiving a message/invitation to handling it is recorded and compared with the challenge's scoring requirements |
 
 The worker is live after both controlled tests. The remaining milestones are improvements to response quality, observability and longer-running reliability rather than prerequisites for demonstrating the two core actions.

@@ -8,11 +8,11 @@
 
 ## Why I built it this way
 
-The challenge was focused: accept incoming connection requests and respond to messages quickly. I approached it as a complete engineering task, from browser automation and persistent state to cloud deployment, testing and recovery.
+The task was to handle incoming connection requests and messages. I built a browser worker that keeps its session and event history, then deployed it to Railway.
 
-I built a persistent browser worker, deployed it through GitHub to Railway, kept the session and event state across restarts, and tested it using a second LinkedIn account. That test surfaced real issues: browser crashes, missed conversations and duplicate replies. I worked through them, documented what changed, and added safeguards so a failed confirmation doesn't automatically trigger another Send.
+I tested it with a second LinkedIn account. Early runs exposed browser crashes, missed conversations and duplicate replies. I fixed those issues and added safeguards so an uncertain send is not automatically repeated.
 
-I care about the whole delivery—code, behavior, deployment, security, testing and the experience of the person reviewing it. Working within a tight deadline and a limited hosting plan made those tradeoffs especially clear.
+The work covered the application, deployment, tests and recovery. The limited hosting plan also shaped how the worker runs.
 
 ## Live results
 
@@ -26,7 +26,7 @@ I validated both required LinkedIn actions on the hosted worker:
 | Deployment | Authenticated, headless Playwright running on Railway with browser login and SQLite state kept on a persistent volume |
 | GitHub Actions | 40 unit tests passed; Python, injected JavaScript and deployment checks also passed |
 
-**Current configuration:** `DRY_RUN=false`, incoming invitations enabled and no sender-name allowlist. The worker checks inbound messages and requests without initiating any contact. It uses the local reply engine; adding a private `OPENAI_API_KEY` is optional.
+**Current configuration:** `DRY_RUN=false`, incoming invitations enabled and no sender-name allowlist. The worker checks inbound messages and requests without initiating contact. It uses local reply rules by default. A private `OPENAI_API_KEY` can enable replies that use more context.
 
 The live tests establish that the two core actions work. Continued operation still depends on LinkedIn's interface and the available hosting resources. The debugging and design decisions are documented in [Engineering notes](ENGINEERING_NOTES.md).
 
@@ -36,7 +36,7 @@ The live tests establish that the two core actions work. Continued operation sti
 | --- | --- |
 | Incoming invitations | Inspects the received-invitations queue; can accept requests when live mode is enabled |
 | Incoming messages | Reads conversations, checks the latest message's author and ignores messages from Naim |
-| Reply quality | Short, first-person messages grounded in my public portfolio and known work; optional contextual AI |
+| Reply quality | Short, first-person messages based on my public portfolio and known work; local rules are the default |
 | Unusual messages | Handles empty/short inputs, emoji, long text, links, attachments, rude messages, other languages and questions I cannot reliably answer |
 | Duplicate protection | Stores a claim for each inbound event in SQLite **before** sending |
 | Uncertain delivery | Leaves the event pending instead of sending the same reply again |
@@ -71,7 +71,7 @@ flowchart LR
     SEND --> STATE["Confirmed or pending"]
 ```
 
-**The important choice:** I don't assume a browser click means delivery succeeded. If verification is inconclusive, I leave that event pending for inspection rather than retrying blindly.
+**Delivery check:** A browser click alone does not confirm delivery. If the result is unclear, the event stays pending for review instead of being sent again.
 
 ## Run it locally
 
@@ -134,7 +134,7 @@ The service exposes `/healthz` for container health. This is **not** proof of Li
 
 I kept a record of the troubleshooting because it explains the real decisions better than a perfect-looking screenshot: [Engineering notes and fixes](ENGINEERING_NOTES.md).
 
-The next iterations focus on finer-grained latency metrics, richer replies, less memory usage and stronger handling of LinkedIn UI changes: [Roadmap](ROADMAP.md).
+The next iterations focus on latency metrics, reply quality, memory use and handling LinkedIn interface changes. See the [Roadmap](ROADMAP.md).
 
 ## Repository map
 
@@ -157,6 +157,6 @@ The next iterations focus on finer-grained latency metrics, richer replies, less
 
 ## Boundaries
 
-The browser depends on LinkedIn's interface and available memory. Messages with uncertain authorship are skipped rather than answered incorrectly. File and image contents are not analyzed, and without an AI API key the responses use documented rules rather than a general conversational model.
+The browser depends on LinkedIn's interface and available memory. It skips messages when authorship is unclear. It does not analyze file or image contents. Without an OpenAI API key, replies follow documented rules rather than using a general model.
 
-I value being able to explain **why** the system behaves the way it does, not only showing that it ran once. The code, tests and deployment notes are here so the work can be inspected and reproduced.
+The code, tests and deployment notes explain how the system works and how to reproduce it.

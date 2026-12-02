@@ -22,7 +22,7 @@ CASES = (
 
 
 def main():
-    print("LinkedIn AutoPilot — local reply demo (no network, no LinkedIn access)")
+    print("LinkedIn AutoPilot: local reply demo (no network, no LinkedIn access)")
     for title, text, attached in CASES:
         event = {"direction": "inbound", "text": text, "attachment": attached, "id": title}
         assert inbound_candidate([event]) is not None
