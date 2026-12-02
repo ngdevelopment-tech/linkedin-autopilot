@@ -56,7 +56,7 @@ ALLOWED_SENDER_NAMES=
 PORT=8080
 ```
 
-Optional: `OPENAI_API_KEY` and `OPENAI_MODEL`. A configured key enables context-aware AI replies. Without it, the service uses offline keyword/pattern responses. The configured key, if present, must remain a Railway secret; it is never included in the public repo.
+Optional: `OPENAI_API_KEY` and `OPENAI_MODEL`. A configured key enables replies from the optional OpenAI model. Without it, the service uses offline keyword and pattern responses. Keep the key in Railway secrets; never add it to the public repository.
 
 With `BASELINE_ON_START=true`, the worker records existing inbound events once per persistent database and resumes monitoring after restarts. The hosted pre-launch run inspected all 17 visible conversations with zero errors. For a larger inbox, make sure the initial scan covers every conversation before enabling live mode. Keep `/data/state/messages.db` intact during redeploys.
 
@@ -98,4 +98,4 @@ One instance per profile. Protect the Railway Variables and mounted volume. See 
 
 ## Local verification
 
-Use a fresh Python virtual environment. See [README.md](README.md) for complete Windows/macOS/Linux commands and `python -m pytest -q`. A reviewer can run all offline unit tests without LinkedIn credentials, an AI key, or a Railway account.
+Use a fresh Python virtual environment. See [README.md](README.md) for complete Windows, macOS and Linux commands and `python -m pytest -q`. A reviewer can run all offline unit tests without LinkedIn credentials, an OpenAI API key or a Railway account.

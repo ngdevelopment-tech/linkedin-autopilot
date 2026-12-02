@@ -1,4 +1,4 @@
-# Engineering notes — what broke, what I changed, what I learned
+# Engineering notes: what broke, what I changed, what I learned
 
 I want the code to show more than the final result. This is a record of the work behind it: the problems I actually encountered, the steps I took, and where the system still needs attention.
 
@@ -103,7 +103,7 @@ Those results are why I was comfortable enabling the live inbound-only worker. T
 | Reply sending | Current controlled live test logged `[message] reply confirmed` | The worker delivered a reply and confirmed it in LinkedIn |
 | Duplicate safeguard | SQLite tests and scans after the live reply | The same event was claimed once and no additional reply was sent in follow-up scans |
 | Invitation acceptance | Live Railway log `[invitation] accepted=1` | One incoming connection request was accepted automatically |
-| Response quality | Local-language and edge-case tests, offline showcase | Deterministic handling of covered inputs—not proof of arbitrary semantic understanding |
+| Response quality | Local-language and edge-case tests, offline showcase | Tests cover these examples; they do not prove how the worker handles every possible message |
 | Runtime | Railway metrics and recurring inbox logs | The deployed worker is authenticated and polling; memory and latency remain useful operational metrics |
 
 ## Decisions I would make again

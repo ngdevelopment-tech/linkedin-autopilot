@@ -1,4 +1,4 @@
-# My challenge note — LinkedIn AutoPilot
+# My challenge note: LinkedIn AutoPilot
 
 **Naim Gerges**  
 [LinkedIn](https://www.linkedin.com/in/naim-gerges-892591271/) · [Portfolio](https://ngdevelopment-tech.github.io/naimgerges/) · [Source](https://github.com/ngdevelopment-tech/linkedin-autopilot)
@@ -9,17 +9,17 @@ I built an inbound-only LinkedIn worker using Python, Playwright and SQLite. It 
 
 To run it: install `requirements.txt`, install Playwright Chromium, copy `.env.template` to `.env`, then run `python bot.py` and sign in through the browser. Start with `DRY_RUN=true`; switch to live mode only after verifying the account and message selectors.
 
-The worker currently uses concise, rule-based replies; a model API is optional. It can respond to common messages in several languages, but it does not read attachments, and unfamiliar questions may receive a follow-up rather than a detailed answer. The browser depends on LinkedIn's interface and Railway's available memory.
+The worker uses concise, rule-based replies by default. An optional OpenAI integration can provide more context. It can respond to common messages in several languages, but it does not read attachments. Unfamiliar questions may receive a follow-up instead of a detailed answer. The browser depends on LinkedIn's interface and Railway's available memory.
 
 ## How I approached the brief
 
-The assignment asked for quick incoming connection acceptance and natural replies to LinkedIn messages. I wanted to show more than a successful browser click. Even on a small practical task, I think about the complete process: how it runs, what happens when something breaks, whether the result is safe, and how another developer can verify the work.
+The assignment asked for quick handling of incoming connection requests and replies to LinkedIn messages. I built and tested the worker, then fixed issues that appeared during live tests. I also documented how it runs, how it handles failures and how another developer can verify it.
 
-I chose Python and Playwright for the browser worker, SQLite for persistent message claims, GitHub Actions for automated checks and **Railway for cloud deployment**. I connected Railway directly to the repository and saved the signed-in Chromium profile on a persistent volume, so the service could restart without losing the login.
+I used Python and Playwright for the browser worker, SQLite for message claims, GitHub Actions for automated checks and **Railway for deployment**. The signed-in Chromium profile is stored on a persistent volume, so the service can restart without losing the login.
 
-I also ran a real cross-account LinkedIn test. It confirmed that messages could be delivered, but it revealed duplicate replies and unreliable send confirmation. I didn't treat that as a successful final result: I traced the problem through the message parser and delivery flow, changed deduplication from per-conversation to per-inbound-event claims, and added tests for retries and restarts.
+I tested the worker with a second LinkedIn account. The test confirmed message delivery, but also exposed duplicate replies and unreliable send confirmation. I updated the message parser and delivery flow, changed deduplication to use each incoming event, and added tests for retries and restarts.
 
-The message reader now checks authorship, preserves native event identities where available and skips messages it cannot safely classify. The reply engine can use a contextual model grounded in my public work, with a limited offline fallback for common situations. I do not claim to read attachments I haven't opened or know personal details I haven't supplied.
+The message reader checks authorship, keeps native event identities where available and skips messages it cannot classify. The default reply engine uses local rules. An optional OpenAI integration can use context from my public work. The worker does not claim to read attachments it has not opened or know personal details I have not supplied.
 
 ## What I wanted to demonstrate
 
@@ -51,7 +51,7 @@ That is an **offline review**. For an actual LinkedIn integration test, follow [
 - The Railway worker has authenticated with LinkedIn and discovered inbound and outbound message events.
 - An early duplicate-send issue led me to add persistent per-event claims. The updated worker then delivered one confirmed reply without repeating it in subsequent scans.
 - Railway recorded one automatically accepted incoming request. The worker runs with `DRY_RUN=false`, no sender-name restriction and a completed 17-conversation baseline.
-- The hosted bot runs without an AI API key, using local response rules. An optional private `OPENAI_API_KEY` enables more contextual replies.
+- The hosted bot uses local response rules by default. A private `OPENAI_API_KEY` can enable contextual replies.
 - Railway is running the worker on its resource-limited trial plan; browser memory and LinkedIn UI changes are the main operational considerations.
 
 I included these points because I think explaining what works, what failed and what remains to prove is part of doing a technical assignment properly.
